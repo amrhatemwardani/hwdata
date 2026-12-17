@@ -1,0 +1,120 @@
+== Physical Plan ==
+AdaptiveSparkPlan (20)
++- == Final Plan ==
+   * Sort (12)
+   +- AQEShuffleRead (11)
+      +- ShuffleQueryStage (10), Statistics(sizeInBytes=4.0 KiB, rowCount=80)
+         +- Exchange (9)
+            +- * HashAggregate (8)
+               +- AQEShuffleRead (7)
+                  +- ShuffleQueryStage (6), Statistics(sizeInBytes=4.0 KiB, rowCount=80)
+                     +- Exchange (5)
+                        +- * HashAggregate (4)
+                           +- * Project (3)
+                              +- * Filter (2)
+                                 +- Scan csv  (1)
++- == Initial Plan ==
+   Sort (19)
+   +- Exchange (18)
+      +- HashAggregate (17)
+         +- Exchange (16)
+            +- HashAggregate (15)
+               +- Project (14)
+                  +- Filter (13)
+                     +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [3]: [risk#5, inspection_date#10, results#12]
+Batched: false
+Location: InMemoryFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/raw/food_inspections.csv]
+ReadSchema: struct<risk:string,inspection_date:string,results:string>
+
+(2) Filter [codegen id : 1]
+Input [3]: [risk#5, inspection_date#10, results#12]
+Condition : (isnull(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) OR (coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date)) >= 2010-01-01))
+
+(3) Project [codegen id : 1]
+Output [3]: [risk#5, results#12, year(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) AS inspection_year#54]
+Input [3]: [risk#5, inspection_date#10, results#12]
+
+(4) HashAggregate [codegen id : 1]
+Input [3]: [risk#5, results#12, inspection_year#54]
+Keys [2]: [inspection_year#54, risk#5]
+Functions [2]: [partial_count(1), partial_sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count#325L, sum#326L]
+Results [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+
+(5) Exchange
+Input [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+Arguments: hashpartitioning(inspection_year#54, risk#5, 16), ENSURE_REQUIREMENTS, [plan_id=391]
+
+(6) ShuffleQueryStage
+Output [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+Arguments: 0
+
+(7) AQEShuffleRead
+Input [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+Arguments: coalesced
+
+(8) HashAggregate [codegen id : 2]
+Input [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+Keys [2]: [inspection_year#54, risk#5]
+Functions [2]: [count(1), sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count(1)#290L, sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)#292L]
+Results [4]: [inspection_year#54, risk#5, count(1)#290L AS n#291L, sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)#292L AS fails#293L]
+
+(9) Exchange
+Input [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: rangepartitioning(inspection_year#54 ASC NULLS FIRST, risk#5 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=422]
+
+(10) ShuffleQueryStage
+Output [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: 1
+
+(11) AQEShuffleRead
+Input [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: coalesced
+
+(12) Sort [codegen id : 3]
+Input [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: [inspection_year#54 ASC NULLS FIRST, risk#5 ASC NULLS FIRST], true, 0
+
+(13) Filter
+Input [3]: [risk#5, inspection_date#10, results#12]
+Condition : (isnull(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) OR (coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date)) >= 2010-01-01))
+
+(14) Project
+Output [3]: [risk#5, results#12, year(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) AS inspection_year#54]
+Input [3]: [risk#5, inspection_date#10, results#12]
+
+(15) HashAggregate
+Input [3]: [risk#5, results#12, inspection_year#54]
+Keys [2]: [inspection_year#54, risk#5]
+Functions [2]: [partial_count(1), partial_sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count#325L, sum#326L]
+Results [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+
+(16) Exchange
+Input [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+Arguments: hashpartitioning(inspection_year#54, risk#5, 16), ENSURE_REQUIREMENTS, [plan_id=368]
+
+(17) HashAggregate
+Input [4]: [inspection_year#54, risk#5, count#327L, sum#328L]
+Keys [2]: [inspection_year#54, risk#5]
+Functions [2]: [count(1), sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count(1)#290L, sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)#292L]
+Results [4]: [inspection_year#54, risk#5, count(1)#290L AS n#291L, sum(CASE WHEN (results#12 = Fail) THEN 1 ELSE 0 END)#292L AS fails#293L]
+
+(18) Exchange
+Input [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: rangepartitioning(inspection_year#54 ASC NULLS FIRST, risk#5 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=371]
+
+(19) Sort
+Input [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: [inspection_year#54 ASC NULLS FIRST, risk#5 ASC NULLS FIRST], true, 0
+
+(20) AdaptiveSparkPlan
+Output [4]: [inspection_year#54, risk#5, n#291L, fails#293L]
+Arguments: isFinalPlan=true
+

@@ -1,0 +1,26 @@
+dataset:
+  csv_url: "https://data.cityofchicago.org/api/v3/views/4ijn-s7e5/export.csv?accessType=DOWNLOAD"
+  fallback_csv_url: "https://data.cityofchicago.org/api/views/4ijn-s7e5/rows.csv?accessType=DOWNLOAD"
+  start_date: "2010-01-01"   # selected data range (document it in the report)
+  end_date: null             # null = up to the download date
+  csv_multiline: true        # true = safe for embedded newlines; false = splittable/faster CSV reads
+  benchmark_year: 2019       # year used for the partition-pruning query
+
+paths:
+  raw_csv: "data/raw/food_inspections.csv"
+  parquet_dir: "data/parquet/inspections"
+  experiments_dir: "data/parquet_experiments"
+  delta_dir: "data/delta"
+  results_dir: "results"
+
+spark:
+  master: "local[*]"
+  driver_memory: "4g"
+  shuffle_partitions: 16
+
+# Date-based batches (task 5). Batch 1 = initial load, the rest are incremental.
+# Rows with an unparseable date go to batch 1 and are quarantined in Silver.
+batches:
+  - {id: 1, name: "initial",  start: null,         end: "2018-12-31"}
+  - {id: 2, name: "inc_2019_2021", start: "2019-01-01", end: "2021-12-31"}
+  - {id: 3, name: "inc_2022_on",   start: "2022-01-01", end: null}

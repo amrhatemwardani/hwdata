@@ -1,0 +1,95 @@
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- == Final Plan ==
+   * HashAggregate (9)
+   +- AQEShuffleRead (8)
+      +- ShuffleQueryStage (7), Statistics(sizeInBytes=272.0 B, rowCount=7)
+         +- Exchange (6)
+            +- * HashAggregate (5)
+               +- * Project (4)
+                  +- * Filter (3)
+                     +- * ColumnarToRow (2)
+                        +- Scan parquet  (1)
++- == Initial Plan ==
+   HashAggregate (14)
+   +- Exchange (13)
+      +- HashAggregate (12)
+         +- Project (11)
+            +- Filter (10)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [results#69, inspection_year#75]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/parquet_experiments/unpartitioned]
+PushedFilters: [IsNotNull(inspection_year), EqualTo(inspection_year,2019)]
+ReadSchema: struct<results:string,inspection_year:int>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [results#69, inspection_year#75]
+
+(3) Filter [codegen id : 1]
+Input [2]: [results#69, inspection_year#75]
+Condition : (isnotnull(inspection_year#75) AND (inspection_year#75 = 2019))
+
+(4) Project [codegen id : 1]
+Output [1]: [results#69]
+Input [2]: [results#69, inspection_year#75]
+
+(5) HashAggregate [codegen id : 1]
+Input [1]: [results#69]
+Keys [1]: [results#69]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#181L]
+Results [2]: [results#69, count#182L]
+
+(6) Exchange
+Input [2]: [results#69, count#182L]
+Arguments: hashpartitioning(results#69, 16), ENSURE_REQUIREMENTS, [plan_id=63]
+
+(7) ShuffleQueryStage
+Output [2]: [results#69, count#182L]
+Arguments: 0
+
+(8) AQEShuffleRead
+Input [2]: [results#69, count#182L]
+Arguments: coalesced
+
+(9) HashAggregate [codegen id : 2]
+Input [2]: [results#69, count#182L]
+Keys [1]: [results#69]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#115L]
+Results [2]: [results#69, count(1)#115L AS count#116L]
+
+(10) Filter
+Input [2]: [results#69, inspection_year#75]
+Condition : (isnotnull(inspection_year#75) AND (inspection_year#75 = 2019))
+
+(11) Project
+Output [1]: [results#69]
+Input [2]: [results#69, inspection_year#75]
+
+(12) HashAggregate
+Input [1]: [results#69]
+Keys [1]: [results#69]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#181L]
+Results [2]: [results#69, count#182L]
+
+(13) Exchange
+Input [2]: [results#69, count#182L]
+Arguments: hashpartitioning(results#69, 16), ENSURE_REQUIREMENTS, [plan_id=41]
+
+(14) HashAggregate
+Input [2]: [results#69, count#182L]
+Keys [1]: [results#69]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#115L]
+Results [2]: [results#69, count(1)#115L AS count#116L]
+
+(15) AdaptiveSparkPlan
+Output [2]: [results#69, count#116L]
+Arguments: isFinalPlan=true
+

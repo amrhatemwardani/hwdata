@@ -1,0 +1,85 @@
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- == Final Plan ==
+   * HashAggregate (8)
+   +- AQEShuffleRead (7)
+      +- ShuffleQueryStage (6), Statistics(sizeInBytes=272.0 B, rowCount=7)
+         +- Exchange (5)
+            +- * HashAggregate (4)
+               +- * Project (3)
+                  +- * ColumnarToRow (2)
+                     +- Scan parquet  (1)
++- == Initial Plan ==
+   HashAggregate (12)
+   +- Exchange (11)
+      +- HashAggregate (10)
+         +- Project (9)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [results#131, inspection_year#137]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/parquet/inspections]
+PartitionFilters: [isnotnull(inspection_year#137), (inspection_year#137 = 2019)]
+ReadSchema: struct<results:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [results#131, inspection_year#137]
+
+(3) Project [codegen id : 1]
+Output [1]: [results#131]
+Input [2]: [results#131, inspection_year#137]
+
+(4) HashAggregate [codegen id : 1]
+Input [1]: [results#131]
+Keys [1]: [results#131]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#183L]
+Results [2]: [results#131, count#184L]
+
+(5) Exchange
+Input [2]: [results#131, count#184L]
+Arguments: hashpartitioning(results#131, 16), ENSURE_REQUIREMENTS, [plan_id=114]
+
+(6) ShuffleQueryStage
+Output [2]: [results#131, count#184L]
+Arguments: 0
+
+(7) AQEShuffleRead
+Input [2]: [results#131, count#184L]
+Arguments: coalesced
+
+(8) HashAggregate [codegen id : 2]
+Input [2]: [results#131, count#184L]
+Keys [1]: [results#131]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#177L]
+Results [2]: [results#131, count(1)#177L AS count#178L]
+
+(9) Project
+Output [1]: [results#131]
+Input [2]: [results#131, inspection_year#137]
+
+(10) HashAggregate
+Input [1]: [results#131]
+Keys [1]: [results#131]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#183L]
+Results [2]: [results#131, count#184L]
+
+(11) Exchange
+Input [2]: [results#131, count#184L]
+Arguments: hashpartitioning(results#131, 16), ENSURE_REQUIREMENTS, [plan_id=96]
+
+(12) HashAggregate
+Input [2]: [results#131, count#184L]
+Keys [1]: [results#131]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#177L]
+Results [2]: [results#131, count(1)#177L AS count#178L]
+
+(13) AdaptiveSparkPlan
+Output [2]: [results#131, count#178L]
+Arguments: isFinalPlan=true
+

@@ -1,0 +1,10 @@
+{
+  "download_date": "2026-12-17",
+  "url": "https://data.cityofchicago.org/api/v3/views/4ijn-s7e5/export.csv?accessType=DOWNLOAD",
+  "size_mb": 341.63,
+  "approx_lines": 320015,
+  "selected_range": [
+    "2010-01-01",
+    null
+  ]
+}

@@ -1,0 +1,104 @@
+== Physical Plan ==
+AdaptiveSparkPlan (17)
++- == Final Plan ==
+   * Sort (11)
+   +- AQEShuffleRead (10)
+      +- ShuffleQueryStage (9), Statistics(sizeInBytes=4.0 KiB, rowCount=80)
+         +- Exchange (8)
+            +- * HashAggregate (7)
+               +- AQEShuffleRead (6)
+                  +- ShuffleQueryStage (5), Statistics(sizeInBytes=4.0 KiB, rowCount=80)
+                     +- Exchange (4)
+                        +- * HashAggregate (3)
+                           +- * ColumnarToRow (2)
+                              +- Scan parquet  (1)
++- == Initial Plan ==
+   Sort (16)
+   +- Exchange (15)
+      +- HashAggregate (14)
+         +- Exchange (13)
+            +- HashAggregate (12)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [risk#161, results#168, inspection_year#174]
+Batched: true
+Location: InMemoryFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/parquet/inspections]
+ReadSchema: struct<risk:string,results:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [risk#161, results#168, inspection_year#174]
+
+(3) HashAggregate [codegen id : 1]
+Input [3]: [risk#161, results#168, inspection_year#174]
+Keys [2]: [inspection_year#174, risk#161]
+Functions [2]: [partial_count(1), partial_sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count#336L, sum#337L]
+Results [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+
+(4) Exchange
+Input [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+Arguments: hashpartitioning(inspection_year#174, risk#161, 16), ENSURE_REQUIREMENTS, [plan_id=477]
+
+(5) ShuffleQueryStage
+Output [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+Arguments: 0
+
+(6) AQEShuffleRead
+Input [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+Arguments: coalesced
+
+(7) HashAggregate [codegen id : 2]
+Input [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+Keys [2]: [inspection_year#174, risk#161]
+Functions [2]: [count(1), sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count(1)#317L, sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)#319L]
+Results [4]: [inspection_year#174, risk#161, count(1)#317L AS n#318L, sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)#319L AS fails#320L]
+
+(8) Exchange
+Input [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: rangepartitioning(inspection_year#174 ASC NULLS FIRST, risk#161 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=505]
+
+(9) ShuffleQueryStage
+Output [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: 1
+
+(10) AQEShuffleRead
+Input [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: coalesced
+
+(11) Sort [codegen id : 3]
+Input [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: [inspection_year#174 ASC NULLS FIRST, risk#161 ASC NULLS FIRST], true, 0
+
+(12) HashAggregate
+Input [3]: [risk#161, results#168, inspection_year#174]
+Keys [2]: [inspection_year#174, risk#161]
+Functions [2]: [partial_count(1), partial_sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count#336L, sum#337L]
+Results [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+
+(13) Exchange
+Input [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+Arguments: hashpartitioning(inspection_year#174, risk#161, 16), ENSURE_REQUIREMENTS, [plan_id=456]
+
+(14) HashAggregate
+Input [4]: [inspection_year#174, risk#161, count#338L, sum#339L]
+Keys [2]: [inspection_year#174, risk#161]
+Functions [2]: [count(1), sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)]
+Aggregate Attributes [2]: [count(1)#317L, sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)#319L]
+Results [4]: [inspection_year#174, risk#161, count(1)#317L AS n#318L, sum(CASE WHEN (results#168 = Fail) THEN 1 ELSE 0 END)#319L AS fails#320L]
+
+(15) Exchange
+Input [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: rangepartitioning(inspection_year#174 ASC NULLS FIRST, risk#161 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=459]
+
+(16) Sort
+Input [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: [inspection_year#174 ASC NULLS FIRST, risk#161 ASC NULLS FIRST], true, 0
+
+(17) AdaptiveSparkPlan
+Output [4]: [inspection_year#174, risk#161, n#318L, fails#320L]
+Arguments: isFinalPlan=true
+

@@ -1,0 +1,105 @@
+== Physical Plan ==
+TakeOrderedAndProject (18)
++- * HashAggregate (17)
+   +- Exchange (16)
+      +- * HashAggregate (15)
+         +- * Project (14)
+            +- * SortMergeJoin Inner (13)
+               :- * Sort (6)
+               :  +- Exchange (5)
+               :     +- * Project (4)
+               :        +- * Filter (3)
+               :           +- * ColumnarToRow (2)
+               :              +- Scan parquet  (1)
+               +- * Sort (12)
+                  +- Exchange (11)
+                     +- * Project (10)
+                        +- * Filter (9)
+                           +- * ColumnarToRow (8)
+                              +- Scan parquet  (7)
+
+
+(1) Scan parquet 
+Output [2]: [violation_code#9989, inspection_year#9986]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/delta/silver_violations]
+PushedFilters: [IsNotNull(violation_code)]
+ReadSchema: struct<violation_code:int>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [2]: [violation_code#9989, inspection_year#9986]
+
+(3) Filter [codegen id : 1]
+Input [2]: [violation_code#9989, inspection_year#9986]
+Condition : isnotnull(violation_code#9989)
+
+(4) Project [codegen id : 1]
+Output [1]: [violation_code#9989]
+Input [2]: [violation_code#9989, inspection_year#9986]
+
+(5) Exchange
+Input [1]: [violation_code#9989]
+Arguments: hashpartitioning(violation_code#9989, 16), ENSURE_REQUIREMENTS, [plan_id=1904]
+
+(6) Sort [codegen id : 2]
+Input [1]: [violation_code#9989]
+Arguments: [violation_code#9989 ASC NULLS FIRST], false, 0
+
+(7) Scan parquet 
+Output [2]: [violation_code#10032, violation_desc#10034]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/delta/gold_violation_summary]
+PushedFilters: [IsNotNull(violation_code)]
+ReadSchema: struct<violation_code:int,violation_desc:string>
+
+(8) ColumnarToRow [codegen id : 3]
+Input [2]: [violation_code#10032, violation_desc#10034]
+
+(9) Filter [codegen id : 3]
+Input [2]: [violation_code#10032, violation_desc#10034]
+Condition : isnotnull(violation_code#10032)
+
+(10) Project [codegen id : 3]
+Output [2]: [violation_code#10032, violation_desc#10034 AS dim_violation_desc#10044]
+Input [2]: [violation_code#10032, violation_desc#10034]
+
+(11) Exchange
+Input [2]: [violation_code#10032, dim_violation_desc#10044]
+Arguments: hashpartitioning(violation_code#10032, 16), ENSURE_REQUIREMENTS, [plan_id=1914]
+
+(12) Sort [codegen id : 4]
+Input [2]: [violation_code#10032, dim_violation_desc#10044]
+Arguments: [violation_code#10032 ASC NULLS FIRST], false, 0
+
+(13) SortMergeJoin [codegen id : 5]
+Left keys [1]: [violation_code#9989]
+Right keys [1]: [violation_code#10032]
+Join type: Inner
+Join condition: None
+
+(14) Project [codegen id : 5]
+Output [1]: [dim_violation_desc#10044]
+Input [3]: [violation_code#9989, violation_code#10032, dim_violation_desc#10044]
+
+(15) HashAggregate [codegen id : 5]
+Input [1]: [dim_violation_desc#10044]
+Keys [1]: [dim_violation_desc#10044]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#10827L]
+Results [2]: [dim_violation_desc#10044, count#10828L]
+
+(16) Exchange
+Input [2]: [dim_violation_desc#10044, count#10828L]
+Arguments: hashpartitioning(dim_violation_desc#10044, 16), ENSURE_REQUIREMENTS, [plan_id=1923]
+
+(17) HashAggregate [codegen id : 6]
+Input [2]: [dim_violation_desc#10044, count#10828L]
+Keys [1]: [dim_violation_desc#10044]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#10069L]
+Results [2]: [dim_violation_desc#10044, count(1)#10069L AS count#10070L]
+
+(18) TakeOrderedAndProject
+Input [2]: [dim_violation_desc#10044, count#10070L]
+Arguments: 10, [count#10070L DESC NULLS LAST], [dim_violation_desc#10044, count#10070L]
+

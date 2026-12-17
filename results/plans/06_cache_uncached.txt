@@ -1,0 +1,67 @@
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- HashAggregate (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- Project (7)
+            +- Filter (6)
+               +- InMemoryTableScan (1)
+                     +- InMemoryRelation (2)
+                           +- * Project (5)
+                              +- * ColumnarToRow (4)
+                                 +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [is_fail#255, zip#244]
+Arguments: [is_fail#255, zip#244], [isnotnull(is_fail#255), (is_fail#255 = 1)]
+
+(2) InMemoryRelation
+Arguments: [inspection_id#233, dba_name#234, aka_name#235, license_no#236L, facility_type_raw#237, facility_type_std#238, risk_level#239, risk_label#240, address#241, city#242, state#243, zip#244, inspection_date#245, inspection_date_raw#246, inspection_year#247, inspection_month#248, inspection_type#249, result#250, latitude#251, longitude#252, _batch_id#253, _ingest_ts#254, is_fail#255, is_gradable#256, violation_count#257], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@336c68ad,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [inspection_id#233, dba_name#234, aka_name#235, license_no#236L, facility_type_raw#237, facility_type_std#238, risk_level#239, risk_label#240, address#241, city#242, state#243, zip#244, inspection_date#245, inspection_date_raw#246, inspection_year#247, inspection_month#248, inspection_type#249, result#250, latitude#251, longitude#252, _batch_id#253, _ingest_ts#254, is_fail#255, is_gradable#256, violation_count#257]
++- *(1) ColumnarToRow
+   +- FileScan parquet [inspection_id#233,dba_name#234,aka_name#235,license_no#236L,facility_type_raw#237,facility_type_std#238,risk_level#239,risk_label#240,address#241,city#242,state#243,zip#244,inspection_date#245,inspection_date_raw#246,inspection_month#248,inspection_type#249,result#250,latitude#251,longitude#252,_batch_id#253,_ingest_ts#254,is_fail#255,is_gradable#256,violation_count#257,inspection_year#247] Batched: true, DataFilters: [], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/mnt/d/Projects/chicago-food-lakehouse/data/delta/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<inspection_id:int,dba_name:string,aka_name:string,license_no:bigint,facility_type_raw:stri...
+,None)
+
+(3) Scan parquet 
+Output [25]: [inspection_id#233, dba_name#234, aka_name#235, license_no#236L, facility_type_raw#237, facility_type_std#238, risk_level#239, risk_label#240, address#241, city#242, state#243, zip#244, inspection_date#245, inspection_date_raw#246, inspection_month#248, inspection_type#249, result#250, latitude#251, longitude#252, _batch_id#253, _ingest_ts#254, is_fail#255, is_gradable#256, violation_count#257, inspection_year#247]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/delta/silver]
+ReadSchema: struct<inspection_id:int,dba_name:string,aka_name:string,license_no:bigint,facility_type_raw:string,facility_type_std:string,risk_level:int,risk_label:string,address:string,city:string,state:string,zip:string,inspection_date:date,inspection_date_raw:string,inspection_month:int,inspection_type:string,result:string,latitude:double,longitude:double,_batch_id:int,_ingest_ts:timestamp,is_fail:int,is_gradable:int,violation_count:int>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [25]: [inspection_id#233, dba_name#234, aka_name#235, license_no#236L, facility_type_raw#237, facility_type_std#238, risk_level#239, risk_label#240, address#241, city#242, state#243, zip#244, inspection_date#245, inspection_date_raw#246, inspection_month#248, inspection_type#249, result#250, latitude#251, longitude#252, _batch_id#253, _ingest_ts#254, is_fail#255, is_gradable#256, violation_count#257, inspection_year#247]
+
+(5) Project [codegen id : 1]
+Output [25]: [inspection_id#233, dba_name#234, aka_name#235, license_no#236L, facility_type_raw#237, facility_type_std#238, risk_level#239, risk_label#240, address#241, city#242, state#243, zip#244, inspection_date#245, inspection_date_raw#246, inspection_year#247, inspection_month#248, inspection_type#249, result#250, latitude#251, longitude#252, _batch_id#253, _ingest_ts#254, is_fail#255, is_gradable#256, violation_count#257]
+Input [25]: [inspection_id#233, dba_name#234, aka_name#235, license_no#236L, facility_type_raw#237, facility_type_std#238, risk_level#239, risk_label#240, address#241, city#242, state#243, zip#244, inspection_date#245, inspection_date_raw#246, inspection_month#248, inspection_type#249, result#250, latitude#251, longitude#252, _batch_id#253, _ingest_ts#254, is_fail#255, is_gradable#256, violation_count#257, inspection_year#247]
+
+(6) Filter
+Input [2]: [is_fail#255, zip#244]
+Condition : (isnotnull(is_fail#255) AND (is_fail#255 = 1))
+
+(7) Project
+Output [1]: [zip#244]
+Input [2]: [is_fail#255, zip#244]
+
+(8) HashAggregate
+Input [1]: [zip#244]
+Keys [1]: [zip#244]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#9546L]
+Results [2]: [zip#244, count#9547L]
+
+(9) Exchange
+Input [2]: [zip#244, count#9547L]
+Arguments: hashpartitioning(zip#244, 16), ENSURE_REQUIREMENTS, [plan_id=1607]
+
+(10) HashAggregate
+Input [2]: [zip#244, count#9547L]
+Keys [1]: [zip#244]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#9167L]
+Results [2]: [zip#244, count(1)#9167L AS count#9168L]
+
+(11) AdaptiveSparkPlan
+Output [2]: [zip#244, count#9168L]
+Arguments: isFinalPlan=false
+

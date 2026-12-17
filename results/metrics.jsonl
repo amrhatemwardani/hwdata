@@ -1,0 +1,30 @@
+{"ts": "2026-12-17T17:35:46", "kind": "dataset_stats", "rows": 320014, "min_date": "2010-01-04", "max_date": "2026-12-16", "null_dates": 0}
+{"ts": "2026-12-17T17:40:35", "kind": "bench", "label": "Q1_results_distribution | CSV", "cold_s": 113.442, "warm_median_s": 0.755, "all_runs_s": [113.442, 0.872, 0.638]}
+{"ts": "2026-12-17T17:40:39", "kind": "bench", "label": "Q1_results_distribution | Parquet", "cold_s": 4.226, "warm_median_s": 0.205, "all_runs_s": [4.226, 0.184, 0.226]}
+{"ts": "2026-12-17T17:41:11", "kind": "bench", "label": "Q2_fail_rate_by_year_risk | CSV", "cold_s": 28.942, "warm_median_s": 1.082, "all_runs_s": [28.942, 1.625, 0.538]}
+{"ts": "2026-12-17T17:41:18", "kind": "bench", "label": "Q2_fail_rate_by_year_risk | Parquet", "cold_s": 6.35, "warm_median_s": 0.526, "all_runs_s": [6.35, 0.514, 0.538]}
+{"ts": "2026-12-17T17:42:29", "kind": "bench", "label": "Q3_top_facility_types_by_fails | CSV", "cold_s": 68.179, "warm_median_s": 0.394, "all_runs_s": [68.179, 0.31, 0.477]}
+{"ts": "2026-12-17T17:42:34", "kind": "bench", "label": "Q3_top_facility_types_by_fails | Parquet", "cold_s": 3.468, "warm_median_s": 0.537, "all_runs_s": [3.468, 0.453, 0.62]}
+{"ts": "2026-12-17T17:43:35", "kind": "bench", "label": "Q4_results_in_2019 | CSV", "cold_s": 60.384, "warm_median_s": 0.168, "all_runs_s": [60.384, 0.176, 0.161]}
+{"ts": "2026-12-17T17:43:37", "kind": "bench", "label": "Q4_results_in_2019 | Parquet", "cold_s": 0.947, "warm_median_s": 0.257, "all_runs_s": [0.947, 0.219, 0.295]}
+{"ts": "2026-12-17T17:45:42", "kind": "bench", "label": "compression=uncompressed | Q2", "cold_s": 3.502, "warm_median_s": 0.302, "all_runs_s": [3.502, 0.305, 0.299]}
+{"ts": "2026-12-17T17:47:14", "kind": "bench", "label": "compression=snappy | Q2", "cold_s": 4.27, "warm_median_s": 0.556, "all_runs_s": [4.27, 0.604, 0.508]}
+{"ts": "2026-12-17T17:48:54", "kind": "bench", "label": "compression=gzip | Q2", "cold_s": 2.885, "warm_median_s": 0.341, "all_runs_s": [2.885, 0.359, 0.322]}
+{"ts": "2026-12-17T17:50:01", "kind": "bench", "label": "compression=zstd | Q2", "cold_s": 3.427, "warm_median_s": 0.405, "all_runs_s": [3.427, 0.461, 0.348]}
+{"ts": "2026-12-17T18:15:22", "kind": "batch_run", "input_rows": 180675, "quarantined": 15853, "duplicates_removed": 0, "silver_rows_in_batch": 164822, "batch_id": 1, "batch_name": "initial", "seconds": 722.24, "bronze_total": 180675, "silver_total": 164822, "silver_distinct_ids": 164822, "quarantine_total": 15853}
+{"ts": "2026-12-17T18:30:16", "kind": "batch_run", "input_rows": 180675, "quarantined": 0, "duplicates_removed": 0, "silver_rows_in_batch": 180675, "batch_id": 1, "batch_name": "initial", "seconds": 615.99, "bronze_total": 180675, "silver_total": 180675, "silver_distinct_ids": 180675, "quarantine_total": 0}
+{"ts": "2026-12-17T18:34:26", "kind": "batch_run", "input_rows": 50043, "quarantined": 0, "duplicates_removed": 0, "silver_rows_in_batch": 50043, "batch_id": 2, "batch_name": "inc_2019_2021", "seconds": 122.73, "bronze_total": 230718, "silver_total": 230718, "silver_distinct_ids": 230718, "quarantine_total": 0}
+{"ts": "2026-12-17T18:36:13", "kind": "batch_run", "input_rows": 89296, "quarantined": 0, "duplicates_removed": 0, "silver_rows_in_batch": 89296, "batch_id": 3, "batch_name": "inc_2022_on", "seconds": 98.51, "bronze_total": 320014, "silver_total": 320014, "silver_distinct_ids": 320014, "quarantine_total": 0}
+{"ts": "2026-12-17T18:37:54", "kind": "batch_run", "input_rows": 50043, "quarantined": 0, "duplicates_removed": 0, "silver_rows_in_batch": 50043, "batch_id": 2, "batch_name": "inc_2019_2021", "seconds": 92.52, "bronze_total": 320014, "silver_total": 320014, "silver_distinct_ids": 320014, "quarantine_total": 0}
+{"ts": "2026-12-17T18:40:30", "kind": "bench", "label": "pruning | unpartitioned", "cold_s": 1.501, "warm_median_s": 0.125, "all_runs_s": [1.501, 0.128, 0.121]}
+{"ts": "2026-12-17T18:40:31", "kind": "bench", "label": "pruning | partitioned", "cold_s": 0.475, "warm_median_s": 0.097, "all_runs_s": [0.475, 0.093, 0.1]}
+{"ts": "2026-12-17T18:41:40", "kind": "bench", "label": "caching | no cache (3 queries)", "cold_s": 26.851, "warm_median_s": 19.679, "all_runs_s": [26.851, 20.71, 18.648]}
+{"ts": "2026-12-17T18:41:47", "kind": "bench", "label": "caching | materialising cache (count)", "cold_s": 6.817, "warm_median_s": 6.817, "all_runs_s": [6.817]}
+{"ts": "2026-12-17T18:41:50", "kind": "bench", "label": "caching | cached (3 queries)", "cold_s": 0.963, "warm_median_s": 0.965, "all_runs_s": [0.963, 0.491, 1.439]}
+{"ts": "2026-12-17T18:43:27", "kind": "bench", "label": "pruning | unpartitioned", "cold_s": 0.923, "warm_median_s": 0.082, "all_runs_s": [0.923, 0.082, 0.082]}
+{"ts": "2026-12-17T18:43:27", "kind": "bench", "label": "pruning | partitioned", "cold_s": 0.411, "warm_median_s": 0.073, "all_runs_s": [0.411, 0.079, 0.067]}
+{"ts": "2026-12-17T18:44:34", "kind": "bench", "label": "caching | no cache (3 queries)", "cold_s": 26.288, "warm_median_s": 19.202, "all_runs_s": [26.288, 19.361, 19.042]}
+{"ts": "2026-12-17T18:44:42", "kind": "bench", "label": "caching | materialising cache (count)", "cold_s": 7.212, "warm_median_s": 7.212, "all_runs_s": [7.212]}
+{"ts": "2026-12-17T18:44:45", "kind": "bench", "label": "caching | cached (3 queries)", "cold_s": 0.861, "warm_median_s": 1.035, "all_runs_s": [0.861, 0.513, 1.556]}
+{"ts": "2026-12-17T18:44:56", "kind": "bench", "label": "join | sort-merge", "cold_s": 9.299, "warm_median_s": 0.127, "all_runs_s": [9.299, 0.125, 0.129]}
+{"ts": "2026-12-17T18:45:03", "kind": "bench", "label": "join | broadcast", "cold_s": 6.962, "warm_median_s": 0.154, "all_runs_s": [6.962, 0.195, 0.114]}

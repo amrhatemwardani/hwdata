@@ -1,0 +1,90 @@
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- == Final Plan ==
+   * HashAggregate (8)
+   +- AQEShuffleRead (7)
+      +- ShuffleQueryStage (6), Statistics(sizeInBytes=272.0 B, rowCount=7)
+         +- Exchange (5)
+            +- * HashAggregate (4)
+               +- * Project (3)
+                  +- * Filter (2)
+                     +- Scan csv  (1)
++- == Initial Plan ==
+   HashAggregate (13)
+   +- Exchange (12)
+      +- HashAggregate (11)
+         +- Project (10)
+            +- Filter (9)
+               +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [2]: [inspection_date#10, results#12]
+Batched: false
+Location: InMemoryFileIndex [file:/mnt/d/Projects/chicago-food-lakehouse/data/raw/food_inspections.csv]
+ReadSchema: struct<inspection_date:string,results:string>
+
+(2) Filter [codegen id : 1]
+Input [2]: [inspection_date#10, results#12]
+Condition : ((isnull(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) OR (coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date)) >= 2010-01-01)) AND (year(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) = 2019))
+
+(3) Project [codegen id : 1]
+Output [1]: [results#12]
+Input [2]: [inspection_date#10, results#12]
+
+(4) HashAggregate [codegen id : 1]
+Input [1]: [results#12]
+Keys [1]: [results#12]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#467L]
+Results [2]: [results#12, count#468L]
+
+(5) Exchange
+Input [2]: [results#12, count#468L]
+Arguments: hashpartitioning(results#12, 16), ENSURE_REQUIREMENTS, [plan_id=716]
+
+(6) ShuffleQueryStage
+Output [2]: [results#12, count#468L]
+Arguments: 0
+
+(7) AQEShuffleRead
+Input [2]: [results#12, count#468L]
+Arguments: coalesced
+
+(8) HashAggregate [codegen id : 2]
+Input [2]: [results#12, count#468L]
+Keys [1]: [results#12]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#440L]
+Results [2]: [results#12, count(1)#440L AS count#441L]
+
+(9) Filter
+Input [2]: [inspection_date#10, results#12]
+Condition : ((isnull(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) OR (coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date)) >= 2010-01-01)) AND (year(coalesce(cast(gettimestamp(inspection_date#10, MM/dd/yyyy, TimestampType, Some(Africa/Cairo), false) as date), cast(gettimestamp(substring(inspection_date#10, 1, 10), yyyy-MM-dd, TimestampType, Some(Africa/Cairo), false) as date))) = 2019))
+
+(10) Project
+Output [1]: [results#12]
+Input [2]: [inspection_date#10, results#12]
+
+(11) HashAggregate
+Input [1]: [results#12]
+Keys [1]: [results#12]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#467L]
+Results [2]: [results#12, count#468L]
+
+(12) Exchange
+Input [2]: [results#12, count#468L]
+Arguments: hashpartitioning(results#12, 16), ENSURE_REQUIREMENTS, [plan_id=700]
+
+(13) HashAggregate
+Input [2]: [results#12, count#468L]
+Keys [1]: [results#12]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#440L]
+Results [2]: [results#12, count(1)#440L AS count#441L]
+
+(14) AdaptiveSparkPlan
+Output [2]: [results#12, count#441L]
+Arguments: isFinalPlan=true
+
